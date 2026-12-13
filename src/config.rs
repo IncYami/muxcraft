@@ -306,10 +306,11 @@ impl Default for TruncateVideo {
     }
 }
 
-// [subtitles.shift] values accept 'start:end@episodes' strings with one
-// range per list element. The text before '@' selects a comma-separated
-// episode list; without it the range applies to every episode. A bare
-// number string is a whole-track shift. Ranges add when they overlap.
+// [subtitles.shift] values accept 'start:end shift @episodes' strings with one
+// range per list element. Whitespace around '@' is optional. The text after
+// '@' selects a comma-separated episode list; without it the range applies to
+// every episode. A bare number string is a whole-track shift. Ranges add when
+// they overlap.
 fn shift_correction(key: &str, ids: &BTreeSet<String>, value: &toml::Value) -> Result<ShiftTable> {
     let context = format!("Shift {key}");
     let raws: Vec<&str> = match value {
@@ -322,7 +323,7 @@ fn shift_correction(key: &str, ids: &BTreeSet<String>, value: &toml::Value) -> R
                     .with_context(|| format!("{context} must contain strings, found {entry}"))
             })
             .collect::<Result<Vec<_>>>()?,
-        _ => bail!("{context} must be a number or 'start:end@episodes' string(s)"),
+        _ => bail!("{context} must be a number or 'start:end shift @episodes' string(s)"),
     };
     ensure!(!raws.is_empty(), "{context} has no ranges");
     let mut defaults: Vec<Range> = Vec::new();
@@ -330,8 +331,8 @@ fn shift_correction(key: &str, ids: &BTreeSet<String>, value: &toml::Value) -> R
     for raw in raws {
         let (head, list) = raw
             .split_once('@')
-            .map_or((raw, None), |(head, list)| (head, Some(list)));
-        let range = match head.trim().parse::<i64>() {
+            .map_or((raw.trim(), None), |(head, list)| (head.trim(), Some(list)));
+        let range = match head.parse::<i64>() {
             Ok(frames) => Range {
                 start: 0,
                 end: None,
@@ -1289,7 +1290,9 @@ impl Config {
                 match &value {
                     toml::Value::Integer(frames) => track.shift_frames = *frames,
                     toml::Value::Table(_) => {
-                        bail!("Shift {key} must be a number or 'start:end@episodes' string(s)")
+                        bail!(
+                            "Shift {key} must be a number or 'start:end shift @episodes' string(s)"
+                        )
                     }
                     value => track.shift_table = Some(shift_correction(&key, &ids, value)?),
                 }

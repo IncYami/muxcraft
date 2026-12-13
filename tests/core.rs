@@ -1168,6 +1168,49 @@ US={name='SDH',language='en-US',enabled=false,default=true,forced=true,hearing-i
 }
 
 #[test]
+fn shift_ranges_accept_space_before_episode_scope() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = r#"
+[project]
+show='Example'
+out-dir='out'
+work-dir='work'
+[episodes]
+'01'='episode-01.mkv'
+'02'='episode-02.mkv'
+[VideoTrack.01]
+source='{episodes}'
+[subtitles]
+US='us.ass'
+[mux]
+'VideoTrack.01'={name='Video',language='ja-JP'}
+US={name='US',language='en-US'}
+[subtitles.shift]
+US=['0: 24', '2374:18628 72 @01', '20000: -24 @01']
+"#;
+    let path = dir.path().join("batch.toml");
+    std::fs::write(&path, input).unwrap();
+    let cfg = Config::load(&path).unwrap();
+    let table = cfg.subtitles[0].shift_table.as_ref().unwrap();
+    assert_eq!(table.default.ranges.len(), 1);
+    let default = &table.default.ranges[0];
+    assert_eq!(
+        (default.start, default.end, default.shift),
+        (0, Some(24), 24)
+    );
+    let episode = &table.episodes["01"];
+    assert_eq!(episode.ranges.len(), 3);
+    let first = &episode.ranges[1];
+    assert_eq!(
+        (first.start, first.end, first.shift),
+        (2374, Some(18628), 72)
+    );
+    let second = &episode.ranges[2];
+    assert_eq!((second.start, second.end, second.shift), (20000, None, -24));
+    assert!(!table.episodes.contains_key("02"));
+}
+
+#[test]
 fn output_keeps_the_configured_extension_and_rejects_directories() {
     let dir = tempfile::tempdir().unwrap();
     let build = |dir: &tempfile::TempDir, output: &str| {
