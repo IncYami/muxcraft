@@ -256,12 +256,22 @@ impl RawSubtitle {
 struct MuxSettings {
     name: String,
     language: String,
+    #[serde(default = "yes")]
+    enabled: bool,
     #[serde(default)]
     default: bool,
     #[serde(default)]
     forced: bool,
     #[serde(default, rename = "hearing-impaired")]
     hearing_impaired: bool,
+    #[serde(default, rename = "visual-impaired")]
+    visual_impaired: bool,
+    #[serde(default, rename = "text-descriptions")]
+    text_descriptions: bool,
+    #[serde(default)]
+    original: bool,
+    #[serde(default)]
+    commentary: bool,
     #[serde(default, rename = "delay")]
     delay_ms: i64,
     #[serde(default)]
@@ -742,12 +752,22 @@ pub struct Track {
     pub name: String,
     #[serde(default)]
     pub language: String,
+    #[serde(default = "yes")]
+    pub enabled: bool,
     #[serde(default)]
     pub default: bool,
     #[serde(default)]
     pub forced: bool,
     #[serde(default)]
     pub hearing_impaired: bool,
+    #[serde(default)]
+    pub visual_impaired: bool,
+    #[serde(default)]
+    pub text_descriptions: bool,
+    #[serde(default)]
+    pub original: bool,
+    #[serde(default)]
+    pub commentary: bool,
     #[serde(default)]
     pub delay_ms: i64,
     #[serde(default)]
@@ -786,9 +806,14 @@ impl Track {
             hdr: None,
             name: String::new(),
             language: String::new(),
+            enabled: true,
             default: false,
             forced: false,
             hearing_impaired: false,
+            visual_impaired: false,
+            text_descriptions: false,
+            original: false,
+            commentary: false,
             delay_ms: 0,
             args: Vec::new(),
             tags: BTreeMap::new(),
@@ -1323,9 +1348,14 @@ impl Config {
                 .with_context(|| format!("[mux] is missing track {}", track.id))?;
             track.name = settings.name;
             track.language = settings.language;
+            track.enabled = settings.enabled;
             track.default = settings.default;
             track.forced = settings.forced;
             track.hearing_impaired = settings.hearing_impaired;
+            track.visual_impaired = settings.visual_impaired;
+            track.text_descriptions = settings.text_descriptions;
+            track.original = settings.original;
+            track.commentary = settings.commentary;
             track.delay_ms = settings.delay_ms;
             track.tags = settings.tags;
         }

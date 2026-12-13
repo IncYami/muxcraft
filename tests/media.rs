@@ -1107,9 +1107,9 @@ pgs_alt={source='pgs.mks',track=1}
 'AudioTrack.03'={name='TrueHD',language='ja-JP'}
 'AudioTrack.04'={name='TrueHD to FLAC',language='ja-JP'}
 styled={name='Styled',language='pt-BR',default=true,tags={SubtitleVersion='BluRay'}}
-srt={name='SDH',language='en-US',hearing-impaired=true,forced=true}
+srt={name='SDH',language='en-US',hearing-impaired=true,forced=true,visual-impaired=true,text-descriptions=true,original=true,commentary=true}
 pgs={name='PGS',language='ja-JP'}
-pgs_alt={name='Second PGS',language='ja-JP'}
+pgs_alt={name='Second PGS',language='ja-JP',enabled=false}
 "#;
     let mut config = config.to_owned();
     let mut with_font = false;
@@ -1166,6 +1166,12 @@ pgs_alt={name='Second PGS',language='ja-JP'}
         assert!(tracks[7]["codec"].as_str().unwrap().contains("SubRip"));
         assert_eq!(tracks[7]["properties"]["flag_hearing_impaired"], true);
         assert_eq!(tracks[7]["properties"]["forced_track"], true);
+        assert_eq!(tracks[7]["properties"]["flag_visual_impaired"], true);
+        assert_eq!(tracks[7]["properties"]["flag_text_descriptions"], true);
+        assert_eq!(tracks[7]["properties"]["flag_original"], true);
+        assert_eq!(tracks[7]["properties"]["flag_commentary"], true);
+        assert_eq!(tracks[7]["properties"]["enabled_track"], true);
+        assert_eq!(tracks[9]["properties"]["enabled_track"], false);
         assert_eq!(tracks[6]["properties"]["language_ietf"], "pt-BR");
         assert!(tracks[8]["codec"].as_str().unwrap().contains("PGS"));
         assert!(tracks[9]["codec"].as_str().unwrap().contains("PGS"));

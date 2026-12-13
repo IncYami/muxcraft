@@ -102,9 +102,14 @@ struct ExpectedTrack {
     kind: &'static str,
     name: String,
     language: String,
+    enabled: bool,
     default: bool,
     forced: bool,
     hearing_impaired: bool,
+    visual_impaired: bool,
+    text_descriptions: bool,
+    original: bool,
+    commentary: bool,
     check_metadata: bool,
 }
 struct PartialOutput {
@@ -207,9 +212,14 @@ fn verify_mux(
             item.index
         );
         for (key, requested) in [
+            ("enabled_track", item.enabled),
             ("default_track", item.default),
             ("forced_track", item.forced),
             ("flag_hearing_impaired", item.hearing_impaired),
+            ("flag_visual_impaired", item.visual_impaired),
+            ("flag_text_descriptions", item.text_descriptions),
+            ("flag_original", item.original),
+            ("flag_commentary", item.commentary),
         ] {
             ensure!(
                 properties[key].as_bool().unwrap_or(false) == requested,
@@ -1700,6 +1710,10 @@ fn options(
         ("--track-name", name.to_owned()),
         ("--language", t.language.clone()),
         (
+            "--track-enabled-flag",
+            if t.enabled { "yes" } else { "no" }.into(),
+        ),
+        (
             "--default-track-flag",
             if t.default { "yes" } else { "no" }.into(),
         ),
@@ -1710,6 +1724,22 @@ fn options(
         (
             "--hearing-impaired-flag",
             if t.hearing_impaired { "yes" } else { "no" }.into(),
+        ),
+        (
+            "--visual-impaired-flag",
+            if t.visual_impaired { "yes" } else { "no" }.into(),
+        ),
+        (
+            "--text-descriptions-flag",
+            if t.text_descriptions { "yes" } else { "no" }.into(),
+        ),
+        (
+            "--original-flag",
+            if t.original { "yes" } else { "no" }.into(),
+        ),
+        (
+            "--commentary-flag",
+            if t.commentary { "yes" } else { "no" }.into(),
         ),
         ("--sync", t.delay_ms.to_string()),
     ] {
@@ -2180,16 +2210,26 @@ fn run_episode(
                 },
                 name: tp.name.clone(),
                 language: t.language.clone(),
+                enabled: t.enabled,
                 default: t.default,
                 forced: t.forced,
                 hearing_impaired: t.hearing_impaired,
+                visual_impaired: t.visual_impaired,
+                text_descriptions: t.text_descriptions,
+                original: t.original,
+                commentary: t.commentary,
                 check_metadata: !t.args.iter().any(|arg| {
                     [
                         "--track-name",
                         "--language",
+                        "--track-enabled-flag",
                         "--default-track-flag",
                         "--forced-display-flag",
                         "--hearing-impaired-flag",
+                        "--visual-impaired-flag",
+                        "--text-descriptions-flag",
+                        "--original-flag",
+                        "--commentary-flag",
                     ]
                     .contains(&arg.as_str())
                 }),

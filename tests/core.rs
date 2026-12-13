@@ -1121,6 +1121,53 @@ CR={name='Crunchyroll',language='en-US'}
 }
 
 #[test]
+fn mux_track_flags_parse_and_enabled_defaults_to_true() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = r#"
+[project]
+show='Example'
+out-dir='out'
+work-dir='work'
+[episodes]
+'01'='disc.mkv'
+[VideoTrack.01]
+source='{episodes}'
+[subtitles]
+US='us.ass'
+[mux]
+'VideoTrack.01'={name='Main',language='ja-JP'}
+US={name='SDH',language='en-US',enabled=false,default=true,forced=true,hearing-impaired=true,visual-impaired=true,text-descriptions=true,original=true,commentary=true}
+"#;
+    let path = dir.path().join("batch.toml");
+    std::fs::write(&path, input).unwrap();
+    let cfg = Config::load(&path).unwrap();
+    let video = &cfg.video[0];
+    assert!(video.enabled);
+    assert!(!video.default && !video.forced && !video.hearing_impaired);
+    assert!(!video.visual_impaired && !video.text_descriptions);
+    assert!(!video.original && !video.commentary);
+    let subtitle = &cfg.subtitles[0];
+    assert!(!subtitle.enabled);
+    assert!(subtitle.default);
+    assert!(subtitle.forced);
+    assert!(subtitle.hearing_impaired);
+    assert!(subtitle.visual_impaired);
+    assert!(subtitle.text_descriptions);
+    assert!(subtitle.original);
+    assert!(subtitle.commentary);
+    for invalid in [
+        input.replace("enabled=false", "enabled='no'"),
+        input.replace("visual-impaired=true", "visual-impaired='yes'"),
+        input.replace("text-descriptions=true", "text-descriptions=1"),
+        input.replace("original=true", "original='yes'"),
+        input.replace("commentary=true", "commentary='yes'"),
+    ] {
+        std::fs::write(&path, invalid).unwrap();
+        assert!(Config::load(&path).is_err());
+    }
+}
+
+#[test]
 fn output_keeps_the_configured_extension_and_rejects_directories() {
     let dir = tempfile::tempdir().unwrap();
     let build = |dir: &tempfile::TempDir, output: &str| {

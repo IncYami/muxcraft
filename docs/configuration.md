@@ -47,7 +47,7 @@ Every video and audio source has an ID formed from the table suffix, such as `Vi
 | `args` | string array | `[]` | Per-track mkvmerge arguments, one item per argument. For PGS, applied to the muxed track. |
 | `only`, `except` | string array | `[]` | Video, audio, and PGS only: enable only the listed episodes, or enable all except listed episodes. IDs must exist. |
 | `name`, `language` | string | required | `[mux]` fields: output track name and language/IETF language tag. |
-| `default`, `forced`, `hearing-impaired` | boolean | `false` | `[mux]` track flags. |
+| `enabled`, `default`, `forced`, `hearing-impaired`, `visual-impaired`, `text-descriptions`, `original`, `commentary` | boolean | `enabled` is `true`; others are `false` | `[mux]` track flags. |
 | `delay` | integer | `0` | `[mux]` track delay in milliseconds. |
 | `tags` | string map | `{}` | `[mux]` extra Matroska track tags. |
 

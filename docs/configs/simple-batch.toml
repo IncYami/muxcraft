@@ -13,4 +13,4 @@ source = '{episodes}'
 track = 0
 
 [mux]
-'VideoTrack.01' = { name = 'Video', language = 'en-US', default = true }
+'VideoTrack.01' = { name = 'Video', language = 'en-US', default = true, original = true }
