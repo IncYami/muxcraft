@@ -1194,10 +1194,7 @@ US=['0: 24', '2374:18628 72 @01', '20000: -24 @01']
     let table = cfg.subtitles[0].shift_table.as_ref().unwrap();
     assert_eq!(table.default.ranges.len(), 1);
     let default = &table.default.ranges[0];
-    assert_eq!(
-        (default.start, default.end, default.shift),
-        (0, Some(24), 24)
-    );
+    assert_eq!((default.start, default.end, default.shift), (0, None, 24));
     let episode = &table.episodes["01"];
     assert_eq!(episode.ranges.len(), 3);
     let first = &episode.ranges[1];
